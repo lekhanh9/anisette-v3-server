@@ -1,0 +1,12 @@
+services:
+  anisette-v3:
+    image: ghcr.io/lekhanh9/anisette-v3-server:latest
+    container_name: anisette-v3
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:${ANISETTE_PORT:-6969}:6969"
+    volumes:
+      - anisette_v3_data:/home/Alcoholic/.config/anisette-v3
+
+volumes:
+  anisette_v3_data:

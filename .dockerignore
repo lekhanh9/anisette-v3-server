@@ -1,0 +1,6 @@
+.git
+.github
+docker-compose.yml
+setup-linux.sh
+setup-anisette-v3-ansible.yaml
+README.md
