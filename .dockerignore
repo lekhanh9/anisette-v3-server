@@ -2,5 +2,6 @@
 .github
 docker-compose.yml
 setup-linux.sh
+setup-termux.sh
 setup-anisette-v3-ansible.yaml
 README.md

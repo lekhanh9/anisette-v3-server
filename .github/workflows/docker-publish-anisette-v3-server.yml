@@ -10,7 +10,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - name: Checkout code
@@ -56,3 +56,27 @@ jobs:
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Extract Linux binaries for Termux and bare-metal
+        run: |
+          for arch in amd64 arm64; do
+            docker pull --platform "linux/${arch}" "ghcr.io/${{ github.repository }}:latest"
+            cid=$(docker create --platform "linux/${arch}" "ghcr.io/${{ github.repository }}:latest")
+            docker cp "${cid}:/opt/anisette-v3-server" "./anisette-v3-server-linux-${arch}"
+            docker rm "${cid}"
+            chmod +x "./anisette-v3-server-linux-${arch}"
+          done
+          ls -lh ./anisette-v3-server-linux-*
+
+      - name: Publish prebuilt binaries to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Prebuilt Binaries
+          body: Prebuilt static binaries for linux/arm64 (Termux proot-distro / ARM64) and linux/amd64.
+          files: |
+            anisette-v3-server-linux-arm64
+            anisette-v3-server-linux-amd64
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
